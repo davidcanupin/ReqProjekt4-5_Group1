@@ -4,8 +4,6 @@ package at.fhtw.evcharging.domain;
  * Charging Point of a Charging Station (EP-02).
  * A Charging Point offers exactly one Charging Mode (AC or DC) and has an Operating Status.
  * A new Charging Point is AVAILABLE.
- *
- * TODO Anis (US-09, US-10 / #11, #12): setOperatingStatus(OperatingStatus) - status methods only.
  */
 public class ChargingPoint {
 
@@ -32,6 +30,13 @@ public class ChargingPoint {
 
     public OperatingStatus getOperatingStatus() {
         return operatingStatus;
+    }
+
+    public void setOperatingStatus(OperatingStatus status) {
+        if (status == null) {
+            throw new IllegalArgumentException("Operating Status of Charging Point is required");
+        }
+        this.operatingStatus = status;
     }
 
     @Override
