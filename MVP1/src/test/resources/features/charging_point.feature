@@ -198,5 +198,132 @@ Feature: EP-02 Charging Point
       When the Owner reads Charging Point 9999
       Then no Charging Point is found
 
-  # TODO Anis:   Rule "US-09 set Charging Point Out of Order" (#11)
-  # TODO Anis:   Rule "US-10 set Charging Point Available" (#12)
+  # Step Task: manage Operating Status (Owner)
+
+  Rule: US-09 As Owner, I want to set Charging Point Out of Order, so that Customers do not try to use a defective Charging Point.
+
+    Background:
+      Given the Charging Network has the following Charging Stations:
+        | stationId | name                    | address                           |
+        | 1         | Wien Hauptbahnhof       | Am Hauptbahnhof 1, 1100 Wien      |
+        | 2         | Wien Praterstern        | Praterstern 1, 1020 Wien          |
+        | 3         | FH Technikum Wien       | Höchstädtplatz 6, 1200 Wien       |
+        | 4         | Wien Westbahnhof        | Europaplatz 2, 1150 Wien          |
+        | 5         | Donauzentrum            | Wagramer Straße 94, 1220 Wien     |
+        | 6         | Shopping City Süd       | Vösendorf Süd 1, 2334 Vösendorf   |
+        | 7         | St. Pölten Hauptbahnhof | Bahnhofplatz 1, 3100 St. Pölten   |
+        | 8         | Linz Hauptbahnhof       | Bahnhofplatz 3, 4020 Linz         |
+        | 9         | Graz Hauptbahnhof       | Europaplatz 4, 8020 Graz          |
+        | 10        | Salzburg Hauptbahnhof   | Südtiroler Platz 1, 5020 Salzburg |
+      And the following Charging Points exist:
+        | stationId | chargingPointId | chargingMode |
+        | 1         | 101             | AC           |
+        | 1         | 102             | DC           |
+        | 1         | 103             | DC           |
+        | 2         | 201             | AC           |
+        | 2         | 202             | AC           |
+        | 3         | 301             | AC           |
+        | 3         | 302             | AC           |
+        | 3         | 303             | DC           |
+        | 3         | 304             | DC           |
+        | 4         | 401             | AC           |
+        | 4         | 402             | DC           |
+        | 5         | 501             | AC           |
+        | 5         | 502             | AC           |
+        | 5         | 503             | AC           |
+        | 5         | 504             | DC           |
+        | 5         | 505             | DC           |
+        | 6         | 601             | AC           |
+        | 6         | 602             | DC           |
+        | 6         | 603             | DC           |
+        | 7         | 701             | AC           |
+        | 7         | 702             | DC           |
+        | 8         | 801             | AC           |
+        | 8         | 802             | AC           |
+        | 8         | 803             | DC           |
+        | 9         | 901             | AC           |
+        | 9         | 902             | DC           |
+        | 9         | 903             | DC           |
+        | 9         | 904             | DC           |
+        | 10        | 1001            | AC           |
+        | 10        | 1002            | DC           |
+
+    Scenario Outline: Owner sets a Charging Point Out of Order
+      When the Owner sets Charging Point <chargingPointId> Out of Order
+      Then Charging Point <chargingPointId> has Operating Status OUT_OF_ORDER
+      And the other Charging Points at Charging Station <stationId> stay AVAILABLE after changing Charging Point <chargingPointId>
+
+      Examples:
+        | stationId | chargingPointId |
+        | 1         | 101             |
+        | 3         | 303             |
+        | 10        | 1002            |
+
+    Scenario: Owner cannot set a missing Charging Point Out of Order
+      When the Owner sets Charging Point 999 Out of Order
+      Then the Operating Status change is rejected with the message "Charging Point 999 does not exist"
+      And all Charging Points have Operating Status AVAILABLE
+
+  Rule: US-10 As Owner, I want to set Charging Point Available, so that a repaired Charging Point can be used again.
+
+    Background:
+      Given the Charging Network has the following Charging Stations:
+        | stationId | name                    | address                           |
+        | 1         | Wien Hauptbahnhof       | Am Hauptbahnhof 1, 1100 Wien      |
+        | 2         | Wien Praterstern        | Praterstern 1, 1020 Wien          |
+        | 3         | FH Technikum Wien       | Höchstädtplatz 6, 1200 Wien       |
+        | 4         | Wien Westbahnhof        | Europaplatz 2, 1150 Wien          |
+        | 5         | Donauzentrum            | Wagramer Straße 94, 1220 Wien     |
+        | 6         | Shopping City Süd       | Vösendorf Süd 1, 2334 Vösendorf   |
+        | 7         | St. Pölten Hauptbahnhof | Bahnhofplatz 1, 3100 St. Pölten   |
+        | 8         | Linz Hauptbahnhof       | Bahnhofplatz 3, 4020 Linz         |
+        | 9         | Graz Hauptbahnhof       | Europaplatz 4, 8020 Graz          |
+        | 10        | Salzburg Hauptbahnhof   | Südtiroler Platz 1, 5020 Salzburg |
+      And the following Charging Points exist:
+        | stationId | chargingPointId | chargingMode |
+        | 1         | 101             | AC           |
+        | 1         | 102             | DC           |
+        | 1         | 103             | DC           |
+        | 2         | 201             | AC           |
+        | 2         | 202             | AC           |
+        | 3         | 301             | AC           |
+        | 3         | 302             | AC           |
+        | 3         | 303             | DC           |
+        | 3         | 304             | DC           |
+        | 4         | 401             | AC           |
+        | 4         | 402             | DC           |
+        | 5         | 501             | AC           |
+        | 5         | 502             | AC           |
+        | 5         | 503             | AC           |
+        | 5         | 504             | DC           |
+        | 5         | 505             | DC           |
+        | 6         | 601             | AC           |
+        | 6         | 602             | DC           |
+        | 6         | 603             | DC           |
+        | 7         | 701             | AC           |
+        | 7         | 702             | DC           |
+        | 8         | 801             | AC           |
+        | 8         | 802             | AC           |
+        | 8         | 803             | DC           |
+        | 9         | 901             | AC           |
+        | 9         | 902             | DC           |
+        | 9         | 903             | DC           |
+        | 9         | 904             | DC           |
+        | 10        | 1001            | AC           |
+        | 10        | 1002            | DC           |
+
+    Scenario Outline: Owner sets a repaired Charging Point Available again
+      Given Charging Point <chargingPointId> is Out of Order
+      When the Owner sets Charging Point <chargingPointId> Available
+      Then Charging Point <chargingPointId> has Operating Status AVAILABLE
+
+      Examples:
+        | chargingPointId |
+        | 102             |
+        | 301             |
+        | 1002            |
+
+    Scenario: Available Charging Point stays Available
+      Given Charging Point 101 has Operating Status AVAILABLE
+      When the Owner sets Charging Point 101 Available
+      Then Charging Point 101 has Operating Status AVAILABLE
