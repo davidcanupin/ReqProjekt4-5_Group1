@@ -109,5 +109,94 @@ Feature: EP-02 Charging Point
       Then the creation is rejected with the message "Charging Station 99 does not exist"
       And the Charging Network contains 10 Charging Stations
 
+  Rule: US-06 As Owner, I want to read Charging Points of Charging Station, so that I know which Charging Points and Charging Modes each Charging Station offers.
+
+    Background:
+      Given the Charging Network has the following Charging Stations:
+        | stationId | name                    | address                           |
+        | 1         | Wien Hauptbahnhof       | Am Hauptbahnhof 1, 1100 Wien      |
+        | 2         | Wien Praterstern        | Praterstern 1, 1020 Wien          |
+        | 3         | FH Technikum Wien       | Höchstädtplatz 6, 1200 Wien       |
+        | 4         | Wien Westbahnhof        | Europaplatz 2, 1150 Wien          |
+        | 5         | Donauzentrum            | Wagramer Straße 94, 1220 Wien     |
+        | 6         | Shopping City Süd       | Vösendorf Süd 1, 2334 Vösendorf   |
+        | 7         | St. Pölten Hauptbahnhof | Bahnhofplatz 1, 3100 St. Pölten   |
+        | 8         | Linz Hauptbahnhof       | Bahnhofplatz 3, 4020 Linz         |
+        | 9         | Graz Hauptbahnhof       | Europaplatz 4, 8020 Graz          |
+        | 10        | Salzburg Hauptbahnhof   | Südtiroler Platz 1, 5020 Salzburg |
+      And the following Charging Points exist:
+        | stationId | chargingPointId | chargingMode |
+        | 1         | 101             | AC           |
+        | 1         | 102             | DC           |
+        | 1         | 103             | DC           |
+        | 2         | 201             | AC           |
+        | 2         | 202             | AC           |
+        | 3         | 301             | AC           |
+        | 3         | 302             | AC           |
+        | 3         | 303             | DC           |
+        | 3         | 304             | DC           |
+        | 4         | 401             | AC           |
+        | 4         | 402             | DC           |
+        | 5         | 501             | AC           |
+        | 5         | 502             | AC           |
+        | 5         | 503             | AC           |
+        | 5         | 504             | DC           |
+        | 5         | 505             | DC           |
+        | 6         | 601             | AC           |
+        | 6         | 602             | DC           |
+        | 6         | 603             | DC           |
+        | 7         | 701             | AC           |
+        | 7         | 702             | DC           |
+        | 8         | 801             | AC           |
+        | 8         | 802             | AC           |
+        | 8         | 803             | DC           |
+        | 9         | 901             | AC           |
+        | 9         | 902             | DC           |
+        | 9         | 903             | DC           |
+        | 9         | 904             | DC           |
+        | 10        | 1001            | AC           |
+        | 10        | 1002            | DC           |
+
+    Scenario Outline: Owner reads the Charging Points of Charging Station <stationId>
+      When the Owner reads the Charging Points of Charging Station <stationId>
+      Then the Owner sees <count> Charging Points
+      And <ac> of them have Charging Mode AC and <dc> have Charging Mode DC
+
+      Examples:
+        | stationId | count | ac | dc |
+        | 1         | 3     | 1  | 2  |
+        | 2         | 2     | 2  | 0  |
+        | 3         | 4     | 2  | 2  |
+        | 4         | 2     | 1  | 1  |
+        | 5         | 5     | 3  | 2  |
+        | 6         | 3     | 1  | 2  |
+        | 7         | 2     | 1  | 1  |
+        | 8         | 3     | 2  | 1  |
+        | 9         | 4     | 1  | 3  |
+        | 10        | 2     | 1  | 1  |
+
+    Scenario: Owner reads the Charging Point IDs and Charging Modes of Charging Station 3
+      When the Owner reads the Charging Points of Charging Station 3
+      Then the Owner sees the Charging Points in this order:
+        | chargingPointId | chargingMode | operatingStatus |
+        | 301             | AC           | AVAILABLE       |
+        | 302             | AC           | AVAILABLE       |
+        | 303             | DC           | AVAILABLE       |
+        | 304             | DC           | AVAILABLE       |
+
+    Scenario Outline: Owner reads a single Charging Point by its Charging Point ID
+      When the Owner reads Charging Point <chargingPointId>
+      Then the Owner sees Charging Point <chargingPointId> with Charging Mode <chargingMode>
+
+      Examples:
+        | chargingPointId | chargingMode |
+        | 102             | DC           |
+        | 504             | DC           |
+        | 801             | AC           |
+
+    Scenario: Owner reads a Charging Point that does not exist
+      When the Owner reads Charging Point 9999
+      Then no Charging Point is found
+
   # TODO Anis:   Rule "US-09 set Charging Point Out of Order" (#11)
   # TODO Anis:   Rule "US-10 set Charging Point Available" (#12)

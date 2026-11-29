@@ -13,11 +13,14 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 /** Step definitions for EP-02 Charging Point (US-05, US-06). */
 public class ChargingPointSteps {
 
     private final NetworkContext context;
+    private List<ChargingPoint> readChargingPoints;
+    private ChargingPoint readChargingPoint;
 
     public ChargingPointSteps(NetworkContext context) {
         this.context = context;
@@ -75,6 +78,52 @@ public class ChargingPointSteps {
                 assertEquals(OperatingStatus.valueOf(operatingStatus), point.getOperatingStatus(), point.toString());
             }
         }
+    }
+
+    // ---------- US-06 read Charging Points of Charging Station ----------
+
+    @When("the Owner reads the Charging Points of Charging Station {int}")
+    public void theOwnerReadsTheChargingPointsOfChargingStation(int stationId) {
+        readChargingPoints = station(stationId).getChargingPoints();
+    }
+
+    @Then("the Owner sees {int} Charging Points")
+    public void theOwnerSeesChargingPoints(int expected) {
+        assertEquals(expected, readChargingPoints.size());
+    }
+
+    @Then("{int} of them have Charging Mode AC and {int} have Charging Mode DC")
+    public void ofThemHaveChargingModeACAndDC(int expectedAc, int expectedDc) {
+        assertEquals(expectedAc, readChargingPoints.stream().filter(p -> p.getChargingMode() == ChargingMode.AC).count());
+        assertEquals(expectedDc, readChargingPoints.stream().filter(p -> p.getChargingMode() == ChargingMode.DC).count());
+    }
+
+    @Then("the Owner sees the Charging Points in this order:")
+    public void theOwnerSeesTheChargingPointsInThisOrder(List<Map<String, String>> rows) {
+        assertEquals(rows.size(), readChargingPoints.size());
+        for (int i = 0; i < rows.size(); i++) {
+            ChargingPoint point = readChargingPoints.get(i);
+            assertEquals(Integer.parseInt(rows.get(i).get("chargingPointId")), point.getChargingPointId());
+            assertEquals(ChargingMode.valueOf(rows.get(i).get("chargingMode")), point.getChargingMode());
+            assertEquals(OperatingStatus.valueOf(rows.get(i).get("operatingStatus")), point.getOperatingStatus());
+        }
+    }
+
+    @When("the Owner reads Charging Point {int}")
+    public void theOwnerReadsChargingPoint(int chargingPointId) {
+        readChargingPoint = context.stationManager.getChargingPoint(chargingPointId);
+    }
+
+    @Then("the Owner sees Charging Point {int} with Charging Mode {word}")
+    public void theOwnerSeesChargingPointWithChargingMode(int chargingPointId, String chargingMode) {
+        assertNotNull(readChargingPoint, "no Charging Point was found");
+        assertEquals(chargingPointId, readChargingPoint.getChargingPointId());
+        assertEquals(ChargingMode.valueOf(chargingMode), readChargingPoint.getChargingMode());
+    }
+
+    @Then("no Charging Point is found")
+    public void noChargingPointIsFound() {
+        assertNull(readChargingPoint);
     }
 
     // ---------- helpers ----------
