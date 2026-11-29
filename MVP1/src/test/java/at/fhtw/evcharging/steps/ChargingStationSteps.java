@@ -10,11 +10,14 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 /** Step definitions for EP-01 Charging Station (US-01, US-02). */
 public class ChargingStationSteps {
 
     private final NetworkContext context;
+    private List<ChargingStation> readStations;
+    private ChargingStation readStation;
 
     public ChargingStationSteps(NetworkContext context) {
         this.context = context;
@@ -66,5 +69,48 @@ public class ChargingStationSteps {
     public void theCreationIsRejectedWithTheMessage(String message) {
         assertNotNull(context.lastException, "expected the creation to be rejected");
         assertEquals(message, context.lastException.getMessage());
+    }
+
+    // ---------- US-02 read Charging Stations ----------
+
+    @Given("the Charging Network has the following Charging Stations:")
+    public void theChargingNetworkHasTheFollowingChargingStations(List<Map<String, String>> rows) {
+        theOwnerCreatesTheFollowingChargingStations(rows);
+    }
+
+    @When("the Owner reads all Charging Stations")
+    public void theOwnerReadsAllChargingStations() {
+        readStations = context.stationManager.getAllChargingStations();
+    }
+
+    @Then("the Owner sees {int} Charging Stations")
+    public void theOwnerSeesChargingStations(int expected) {
+        assertEquals(expected, readStations.size());
+    }
+
+    @Then("the Owner sees the Charging Stations in this order:")
+    public void theOwnerSeesTheChargingStationsInThisOrder(List<Map<String, String>> rows) {
+        assertEquals(rows.size(), readStations.size());
+        for (int i = 0; i < rows.size(); i++) {
+            assertEquals(Integer.parseInt(rows.get(i).get("stationId")), readStations.get(i).getStationId());
+            assertEquals(rows.get(i).get("name"), readStations.get(i).getName());
+        }
+    }
+
+    @When("the Owner reads Charging Station {int}")
+    public void theOwnerReadsChargingStation(int stationId) {
+        readStation = context.stationManager.getChargingStation(stationId);
+    }
+
+    @Then("the Owner sees Charging Station {string} at {string}")
+    public void theOwnerSeesChargingStationAt(String name, String address) {
+        assertNotNull(readStation, "no Charging Station was found");
+        assertEquals(name, readStation.getName());
+        assertEquals(address, readStation.getAddress());
+    }
+
+    @Then("no Charging Station is found")
+    public void noChargingStationIsFound() {
+        assertNull(readStation);
     }
 }
