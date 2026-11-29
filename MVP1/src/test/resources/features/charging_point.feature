@@ -81,5 +81,33 @@ Feature: EP-02 Charging Point
         | 10        | 2     |
       And all Charging Points have Operating Status AVAILABLE
 
+    Scenario: Owner cannot create a 6th Charging Point at a Charging Station
+      Given the following Charging Points exist:
+        | stationId | chargingPointId | chargingMode |
+        | 5         | 501             | AC           |
+        | 5         | 502             | AC           |
+        | 5         | 503             | AC           |
+        | 5         | 504             | DC           |
+        | 5         | 505             | DC           |
+      When the Owner creates Charging Point 506 with Charging Mode AC at Charging Station 5
+      Then the creation is rejected with the message "Charging Station 5 already has 5 Charging Points"
+      And Charging Station 5 has 5 Charging Points
+
+    Scenario: Owner cannot create a Charging Point with an already used Charging Point ID
+      Given the following Charging Points exist:
+        | stationId | chargingPointId | chargingMode |
+        | 1         | 101             | AC           |
+        | 1         | 102             | DC           |
+        | 1         | 103             | DC           |
+      When the Owner creates Charging Point 101 with Charging Mode DC at Charging Station 1
+      Then the creation is rejected with the message "Charging Point 101 already exists"
+      And Charging Station 1 has 3 Charging Points
+      And Charging Point 101 at Charging Station 1 has Charging Mode AC and Operating Status AVAILABLE
+
+    Scenario: Owner cannot create a Charging Point at a Charging Station that does not exist
+      When the Owner creates Charging Point 9901 with Charging Mode AC at Charging Station 99
+      Then the creation is rejected with the message "Charging Station 99 does not exist"
+      And the Charging Network contains 10 Charging Stations
+
   # TODO Anis:   Rule "US-09 set Charging Point Out of Order" (#11)
   # TODO Anis:   Rule "US-10 set Charging Point Available" (#12)

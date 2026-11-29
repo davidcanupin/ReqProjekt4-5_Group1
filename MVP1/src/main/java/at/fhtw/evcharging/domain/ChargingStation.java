@@ -13,6 +13,9 @@ public class ChargingStation {
     private String address;
     private final List<ChargingPoint> chargingPoints = new ArrayList<>();
 
+    /** A Charging Station has at most 5 Charging Points (DMD: 2..5). */
+    public static final int MAX_CHARGING_POINTS = 5;
+
     public ChargingStation(int stationId, String name, String address) {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Name of Charging Station is required");
@@ -37,8 +40,21 @@ public class ChargingStation {
         return address;
     }
 
-    /** US-05: create Charging Point (AC/DC) at this Charging Station. */
+    /**
+     * US-05: create Charging Point (AC/DC) at this Charging Station.
+     * At most 5 Charging Points per Charging Station, each Charging Point ID only once.
+     */
     public void addChargingPoint(ChargingPoint chargingPoint) {
+        if (chargingPoints.size() >= MAX_CHARGING_POINTS) {
+            throw new IllegalArgumentException(
+                    "Charging Station " + stationId + " already has " + MAX_CHARGING_POINTS + " Charging Points");
+        }
+        for (ChargingPoint point : chargingPoints) {
+            if (point.getChargingPointId() == chargingPoint.getChargingPointId()) {
+                throw new IllegalArgumentException(
+                        "Charging Point " + chargingPoint.getChargingPointId() + " already exists");
+            }
+        }
         chargingPoints.add(chargingPoint);
     }
 
