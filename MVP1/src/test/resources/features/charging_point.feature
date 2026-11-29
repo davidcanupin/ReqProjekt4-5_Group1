@@ -2,8 +2,84 @@ Feature: EP-02 Charging Point
   As Owner, I want to manage the Charging Points and their Operating Status,
   so that Customers can charge at working Charging Points.
 
-  # TODO Berzan: Rule "US-05 create Charging Point (AC/DC) at Charging Station" (#7)
-  # TODO Berzan: Rule "US-06 read Charging Points of Charging Station" (#8)
-  #              Examples: 2 to 5 Charging Points per Charging Station for all 10 Charging Stations
+  # Step Task: manage Charging Points (Owner)
+
+  Rule: US-05 As Owner, I want to create Charging Point (AC/DC) at Charging Station, so that Customers can charge their Electric Vehicles at this Charging Station.
+
+    Background:
+      Given the Charging Network has the following Charging Stations:
+        | stationId | name                    | address                           |
+        | 1         | Wien Hauptbahnhof       | Am Hauptbahnhof 1, 1100 Wien      |
+        | 2         | Wien Praterstern        | Praterstern 1, 1020 Wien          |
+        | 3         | FH Technikum Wien       | Höchstädtplatz 6, 1200 Wien       |
+        | 4         | Wien Westbahnhof        | Europaplatz 2, 1150 Wien          |
+        | 5         | Donauzentrum            | Wagramer Straße 94, 1220 Wien     |
+        | 6         | Shopping City Süd       | Vösendorf Süd 1, 2334 Vösendorf   |
+        | 7         | St. Pölten Hauptbahnhof | Bahnhofplatz 1, 3100 St. Pölten   |
+        | 8         | Linz Hauptbahnhof       | Bahnhofplatz 3, 4020 Linz         |
+        | 9         | Graz Hauptbahnhof       | Europaplatz 4, 8020 Graz          |
+        | 10        | Salzburg Hauptbahnhof   | Südtiroler Platz 1, 5020 Salzburg |
+
+    Scenario Outline: Owner creates an <chargingMode> Charging Point at a Charging Station
+      When the Owner creates Charging Point <chargingPointId> with Charging Mode <chargingMode> at Charging Station <stationId>
+      Then Charging Station <stationId> has 1 Charging Point
+      And Charging Point <chargingPointId> at Charging Station <stationId> has Charging Mode <chargingMode> and Operating Status AVAILABLE
+
+      Examples:
+        | stationId | chargingPointId | chargingMode |
+        | 1         | 101             | AC           |
+        | 1         | 102             | DC           |
+        | 3         | 303             | DC           |
+        | 5         | 501             | AC           |
+        | 7         | 702             | DC           |
+        | 10        | 1001            | AC           |
+
+    Scenario: Owner equips all 10 Charging Stations with 2 to 5 Charging Points
+      When the Owner creates the following Charging Points:
+        | stationId | chargingPointId | chargingMode |
+        | 1         | 101             | AC           |
+        | 1         | 102             | DC           |
+        | 1         | 103             | DC           |
+        | 2         | 201             | AC           |
+        | 2         | 202             | AC           |
+        | 3         | 301             | AC           |
+        | 3         | 302             | AC           |
+        | 3         | 303             | DC           |
+        | 3         | 304             | DC           |
+        | 4         | 401             | AC           |
+        | 4         | 402             | DC           |
+        | 5         | 501             | AC           |
+        | 5         | 502             | AC           |
+        | 5         | 503             | AC           |
+        | 5         | 504             | DC           |
+        | 5         | 505             | DC           |
+        | 6         | 601             | AC           |
+        | 6         | 602             | DC           |
+        | 6         | 603             | DC           |
+        | 7         | 701             | AC           |
+        | 7         | 702             | DC           |
+        | 8         | 801             | AC           |
+        | 8         | 802             | AC           |
+        | 8         | 803             | DC           |
+        | 9         | 901             | AC           |
+        | 9         | 902             | DC           |
+        | 9         | 903             | DC           |
+        | 9         | 904             | DC           |
+        | 10        | 1001            | AC           |
+        | 10        | 1002            | DC           |
+      Then the Charging Stations have the following number of Charging Points:
+        | stationId | count |
+        | 1         | 3     |
+        | 2         | 2     |
+        | 3         | 4     |
+        | 4         | 2     |
+        | 5         | 5     |
+        | 6         | 3     |
+        | 7         | 2     |
+        | 8         | 3     |
+        | 9         | 4     |
+        | 10        | 2     |
+      And all Charging Points have Operating Status AVAILABLE
+
   # TODO Anis:   Rule "US-09 set Charging Point Out of Order" (#11)
   # TODO Anis:   Rule "US-10 set Charging Point Available" (#12)
